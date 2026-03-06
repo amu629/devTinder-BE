@@ -1,19 +1,46 @@
 const express = require("express");
+const connectDB = require("./config/database");
+const cookieParser = require("cookie-parser");
+const cors = require("cors");
 
-const app = express(); // instance of express, creating web server using express
+const app = express();
 
-app.use("/test", (req, res) => {
-    res.send("Hello from test route");
-})
+// middle ware given by express to convert the data from client in the form of JSON object (readable stream)
+// back to JS object for our use.
+app.use(cors({
+    origin: "http://localhost:5173",
+    credentials: true
+}));
+app.use(express.json());
+app.use(cookieParser());
 
-app.use("/welcome", (req, res) => {
-    res.send("Hello from wolcome route");
-})
+const authRouter = require("./routes/auth");
+const profileRouter = require("./routes/profile");
+const requestRouter = require("./routes/requests");
+const userRouter = require("./routes/user");
 
-app.use("/", (req, res) => {
-    res.send("Hello from server");
-})
 
-app.listen(3000, () => {
-    console.log("Server successfully running on port 3000");
+app.use("/", authRouter);
+app.use("/", profileRouter);
+app.use("/", requestRouter);
+app.use("/", userRouter);
+
+
+// app.get("/feed", async (req, res) => {
+//     try {
+//         const allUser = await User.find({});
+//         res.send(allUser);
+//     } catch (err) {
+//         res.send("Something not found");
+//     }
+// })
+
+connectDB().then(() => {
+    console.log("DB connection established");
+    app.listen(7777, () => {
+        console.log("Server is listening to post 7777")
+    })
+}).catch((err) => {
+    console.log("DB connection failed", err);
 });
+
